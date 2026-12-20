@@ -1,0 +1,9 @@
+elpa/
+devdocs/
+auto-save-list/
+eln-cache/
+transient/
+places
+history
+recentf
+*.elc
