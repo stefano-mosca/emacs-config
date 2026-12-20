@@ -56,14 +56,6 @@
   :config
   (evil-mode 1)
   (evil-set-leader 'normal (kbd "SPC"))
-  (add-to-list 'display-buffer-alist
-               '((derived-mode . dired-mode)
-                 (display-buffer-in-side-window)
-                 (side . left)
-                 (window-width . 0.3)))
-  (setq ls-lisp-dirs-first t)
-  (add-hook 'dired-mode-hook #'dired-hide-details-mode)
-  (evil-define-key 'normal 'global (kbd "<leader>e") #'dired-jump-other-window)
   (define-key evil-insert-state-map (kbd "C-c") #'evil-normal-state)
   (define-key evil-visual-state-map (kbd "C-c") #'evil-normal-state)
   (define-key evil-replace-state-map (kbd "C-c") #'evil-normal-state))
@@ -115,3 +107,11 @@
 (use-package marginalia
   :init
   (marginalia-mode 1))
+
+(use-package treemacs
+  :config
+  (setq treemacs-width 32)
+  (evil-define-key 'normal 'global (kbd "<leader>e") #'treemacs))
+
+(use-package treemacs-evil
+  :after (treemacs evil))
