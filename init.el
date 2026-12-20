@@ -31,7 +31,9 @@
           (lambda ()
             (c-set-offset 'substatement-open 0)
             (c-set-offset 'defun-open 0)
-            (c-set-offset 'block-open 0)))
+            (c-set-offset 'block-open 0)
+            (c-set-offset 'case-label '+)
+            (c-set-offset 'statement-case-open '+)))
 
 (electric-pair-mode 1)
 
