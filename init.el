@@ -37,8 +37,16 @@
 
 (setq make-backup-files nil)
 (setq auto-save-default nil)
+(setq create-lockfiles nil)
+
+(setq use-short-answers t)
+(setq window-combination-resize t)
+(setq scroll-conservatively 101)
 
 (global-auto-revert-mode 1)
+(savehist-mode 1)
+(recentf-mode 1)
+(save-place-mode 1)
 
 (require 'package)
 (setq package-archives '(("melpa" . "https://melpa.org/packages/")
@@ -68,10 +76,11 @@
   :config
   (evil-collection-init))
 
-(use-package gruvbox-theme
+(use-package catppuccin-theme
   :config
-  (load-theme 'gruvbox-dark-medium t)
-  (set-face-attribute 'help-key-binding nil :foreground "#fabd2f" :background 'unspecified :weight 'bold))
+  (setq catppuccin-flavor 'mocha)
+  (load-theme 'catppuccin t)
+  (set-face-attribute 'help-key-binding nil :foreground "#f9e2af" :background 'unspecified :weight 'bold))
 
 (add-to-list 'display-buffer-alist
              '("\\*\\(devdocs\\|Man .*\\)\\*"
@@ -97,10 +106,63 @@
               (lambda ()
                 (evil-local-set-key 'normal (kbd "K") #'evil-lookup)))))
 
-(use-package markdown-mode
-  :mode ("\\.md\\'" . markdown-mode)
+(use-package olivetti
+  :custom
+  (olivetti-body-width 90))
+
+(use-package mixed-pitch
+  :hook ((org-mode markdown-mode gfm-mode) . mixed-pitch-mode))
+
+(use-package org
+  :ensure nil
   :init
-  (setq markdown-fontify-code-blocks-natively t))
+  (setq org-startup-indented t
+        org-hide-emphasis-markers t
+        org-pretty-entities t
+        org-auto-align-tags nil
+        org-tags-column 0
+        org-catch-invisible-edits 'show-and-error
+        org-special-ctrl-a/e t
+        org-insert-heading-respect-content t
+        org-ellipsis " ▾"
+        org-src-fontify-natively t
+        org-src-tab-acts-natively t)
+  :hook
+  (org-mode . (lambda ()
+                (visual-line-mode 1)
+                (display-line-numbers-mode -1)
+                (olivetti-mode 1))))
+
+(use-package org-modern
+  :after org
+  :hook (org-mode . org-modern-mode)
+  :custom
+  (org-modern-star 'replace)
+  (org-modern-replace-stars "◉○✸✿"))
+
+(use-package org-appear
+  :after org
+  :hook (org-mode . org-appear-mode)
+  :custom
+  (org-appear-autolinks t)
+  (org-appear-autosubmarkers t)
+  (org-appear-autoentities t))
+
+(use-package markdown-mode
+  :mode (("\\.md\\'" . gfm-mode)
+         ("\\.markdown\\'" . gfm-mode))
+  :init
+  (setq markdown-fontify-code-blocks-natively t
+        markdown-header-scaling t
+        markdown-hide-urls t)
+  :config
+  (evil-define-key 'normal markdown-mode-map (kbd "<leader>m") #'markdown-toggle-markup-hiding)
+  (evil-define-key 'normal gfm-mode-map (kbd "<leader>m") #'markdown-toggle-markup-hiding)
+  :hook
+  ((markdown-mode gfm-mode) . (lambda ()
+                                (visual-line-mode 1)
+                                (display-line-numbers-mode -1)
+                                (olivetti-mode 1))))
 
 (use-package vertico
   :init
@@ -115,24 +177,48 @@
   :init
   (marginalia-mode 1))
 
+(use-package which-key
+  :init
+  (which-key-mode 1)
+  :custom
+  (which-key-idle-delay 0.4))
+
 (use-package treemacs
   :config
   (setq treemacs-width 32)
+  (setq treemacs-project-follow-into-home t)
+  (treemacs-follow-mode 1)
+  (treemacs-project-follow-mode 1)
   (evil-define-key 'normal 'global (kbd "<leader>e") #'treemacs))
 
 (use-package treemacs-evil
   :after (treemacs evil))
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(package-selected-packages
-   '(devdocs evil-collection gruvbox-theme marginalia markdown-mode
-             orderless treemacs treemacs-evil vertico)))
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- )
+
+(use-package diff-hl
+  :config
+  (global-diff-hl-mode 1)
+  (diff-hl-flydiff-mode 1))
+
+(require 'project)
+(defun my/project-root-dir ()
+  (or (when-let* ((proj (project-current nil)))
+        (project-root proj))
+      (locate-dominating-file default-directory "CMakeLists.txt")
+      (locate-dominating-file default-directory "Makefile")
+      default-directory))
+
+(defun my/compile-from-project-root (orig-fun &rest args)
+  (let ((default-directory (my/project-root-dir)))
+    (apply orig-fun args)))
+
+(advice-add 'compile :around #'my/compile-from-project-root)
+
+(add-hook 'find-file-hook
+          (lambda ()
+            (let ((root (my/project-root-dir)))
+              (when (and (file-exists-p (expand-file-name "CMakeLists.txt" root))
+                         (not (file-exists-p (expand-file-name "Makefile" root))))
+                (setq-local compile-command
+                            (if (file-directory-p (expand-file-name "build" root))
+                                "cmake --build build"
+                              "cmake -S . -B build && cmake --build build"))))))

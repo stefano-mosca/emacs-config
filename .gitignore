@@ -7,4 +7,7 @@ places
 history
 recentf
 *.elc
+*.eld
 custom.el
+.cache/
+eshell/
