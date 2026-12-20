@@ -1,3 +1,5 @@
+;; -*- lexical-binding: t; -*-
+
 (set-language-environment "UTF-8")
 (prefer-coding-system 'utf-8)
 (set-default-coding-systems 'utf-8)
