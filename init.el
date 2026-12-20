@@ -1,5 +1,8 @@
 ;; -*- lexical-binding: t; -*-
 
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(load custom-file 'noerror)
+
 (set-language-environment "UTF-8")
 (prefer-coding-system 'utf-8)
 (set-default-coding-systems 'utf-8)
@@ -85,10 +88,14 @@
                   (evil-local-set-key 'normal (kbd "K")
                                       (lambda ()
                                         (interactive)
-                                        (devdocs-lookup nil (thing-at-point 'symbol t)))))))
-  (add-hook 'c-mode-common-hook
-            (lambda ()
-              (evil-local-set-key 'normal (kbd "K") #'evil-lookup))))
+                                        (devdocs-lookup nil (thing-at-point 'symbol t))
+                                        (when-let* ((win (get-buffer-window "*devdocs*")))
+                                          (select-window win)))))))
+  (progn
+    (setq Man-notify-method 'aggressive)
+    (add-hook 'c-mode-common-hook
+              (lambda ()
+                (evil-local-set-key 'normal (kbd "K") #'evil-lookup)))))
 
 (use-package markdown-mode
   :mode ("\\.md\\'" . markdown-mode)
@@ -115,3 +122,17 @@
 
 (use-package treemacs-evil
   :after (treemacs evil))
+(custom-set-variables
+ ;; custom-set-variables was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(package-selected-packages
+   '(devdocs evil-collection gruvbox-theme marginalia markdown-mode
+             orderless treemacs treemacs-evil vertico)))
+(custom-set-faces
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ )
