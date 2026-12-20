@@ -189,7 +189,15 @@
   (setq treemacs-project-follow-into-home t)
   (treemacs-follow-mode 1)
   (treemacs-project-follow-mode 1)
-  (evil-define-key 'normal 'global (kbd "<leader>e") #'treemacs))
+  (evil-define-key 'normal 'global (kbd "<leader>e") #'treemacs)
+  (add-hook 'emacs-startup-hook
+            (lambda ()
+              (when (derived-mode-p 'dired-mode)
+                (let ((dired-buf (current-buffer)))
+                  (treemacs-add-and-display-current-project-exclusively)
+                  (when (buffer-live-p dired-buf)
+                    (kill-buffer dired-buf))
+                  (treemacs-select-window))))))
 
 (use-package treemacs-evil
   :after (treemacs evil))
